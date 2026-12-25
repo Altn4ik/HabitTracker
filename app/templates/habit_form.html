@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактировать' if habit else 'Новая' }} привычка{% endblock %}
+{% block content %}
+    <h2>{{ 'Редактировать' if habit else 'Новая' }} привычка</h2>
+    <form id="habitForm">
+        <label>Название</label>
+        <input type="text" name="name" value="{{ habit.name if habit else '' }}" required>
+        <label>Описание</label>
+        <textarea name="description">{{ habit.description if habit else '' }}</textarea>
+        <label>Частота</label>
+        <select name="frequency">
+            <option value="daily" {% if habit and habit.frequency == 'daily' %}selected{% endif %}>
+                Ежедневно
+            </option>
+            <option value="weekly" {% if habit and habit.frequency == 'weekly' %}selected{% endif %}>
+                Еженедельно
+            </option>
+        </select>
+        <button type="submit">Сохранить</button>
+    </form>
+    <script>
+        document.getElementById('habitForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            const url = "{{ '/habits/' + str(habit.id) if habit else '/habits/' }}";
+            const method = "{{ 'PUT' if habit else 'POST' }}";
+
+            fetch(url, {
+                method: method,
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            }).then(() => window.location.href = '/habits/');
+        });
+    </script>
+{% endblock %}

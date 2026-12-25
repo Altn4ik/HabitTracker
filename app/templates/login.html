@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+    <h2>Вход в систему</h2>
+    <div id="message"></div>
+    <form id="loginForm">
+        <label>Имя пользователя</label>
+        <input type="text" name="username" required>
+        <label>Пароль</label>
+        <input type="password" name="password" required>
+        <button type="submit">Войти</button>
+    </form>
+    <p style="margin-top: 1rem;">Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            const msgBox = document.getElementById('message');
+
+            try {
+                const response = await fetch('/auth/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    msgBox.innerHTML = '<div class="alert alert-success">Вход выполнен! Перенаправление...</div>';
+                    setTimeout(() => window.location.href = '/habits/', 500);
+                } else {
+                    msgBox.innerHTML = '<div class="alert alert-error">Ошибка: ' + (result.detail || 'неверный логин или пароль') + '</div>';
+                }
+            } catch (err) {
+                msgBox.innerHTML = '<div class="alert alert-error">Ошибка сети: ' + err.message + '</div>';
+            }
+        });
+    </script>
+{% endblock %}

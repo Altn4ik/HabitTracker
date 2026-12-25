@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Регистрация{% endblock %}
+{% block content %}
+    <h2>Регистрация</h2>
+    <div id="message"></div>
+    <form id="registerForm">
+        <label>Имя пользователя</label>
+        <input type="text" name="username" required minlength="3" maxlength="50">
+        <label>Email</label>
+        <input type="email" name="email" required>
+        <label>Пароль</label>
+        <input type="password" name="password" required minlength="6">
+        <button type="submit">Зарегистрироваться</button>
+    </form>
+    <p style="margin-top: 1rem;">Уже есть аккаунт? <a href="/login">Войти</a></p>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            const msgBox = document.getElementById('message');
+
+            try {
+                const response = await fetch('/auth/register', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    msgBox.innerHTML = '<div class="alert alert-success">Регистрация успешна! Перенаправление...</div>';
+                    // Автоматически логинимся
+                    const loginResp = await fetch('/auth/login', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({username: data.username, password: data.password})
+                    });
+                    if (loginResp.ok) {
+                        setTimeout(() => window.location.href = '/habits/', 800);
+                    }
+                } else {
+                    msgBox.innerHTML = '<div class="alert alert-error">Ошибка: ' + (result.detail || 'не удалось зарегистрироваться') + '</div>';
+                }
+            } catch (err) {
+                msgBox.innerHTML = '<div class="alert alert-error">Ошибка сети: ' + err.message + '</div>';
+            }
+        });
+    </script>
+{% endblock %}

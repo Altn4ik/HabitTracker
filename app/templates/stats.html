@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Статистика{% endblock %}
+{% block content %}
+    <h2>Общая статистика</h2>
+    {% if stats %}
+    <div class="alert alert-success">
+        <p>Всего привычек: {{ stats.total_habits }}</p>
+        <p>Активных: {{ stats.active_habits }}</p>
+        <p>Выполнено сегодня: {{ stats.completed_today }}</p>
+    </div>
+    {% endif %}
+{% endblock %}

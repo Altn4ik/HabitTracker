@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Habit Tracker{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <h1>Habit Tracker</h1>
+        <nav>
+            {% if user %}
+                <a href="/">Главная</a>
+                <a href="/habits/">Мои привычки</a>
+                {% if user.role == 'admin' %}
+                    <a href="/admin/">Админка</a>
+                {% endif %}
+                <a href="/auth/logout">Выйти ({{ user.username }})</a>
+            {% else %}
+                <a href="/login">Вход</a>
+                <a href="/register">Регистрация</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    <script src="/static/app.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

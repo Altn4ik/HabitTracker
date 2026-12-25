@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ habit.name }}{% endblock %}
+{% block content %}
+    <h2>{{ habit.name }}</h2>
+    <p><strong>Описание:</strong> {{ habit.description or 'Нет описания' }}</p>
+    <p><strong>Частота:</strong> {{ habit.frequency }}</p>
+    <p><strong>Статус:</strong> {{ habit.status }}</p>
+    <p><strong>Текущая серия:</strong> {{ streak }} дн.</p>
+
+    {% if stats %}
+    <div class="alert alert-success">
+        <h3>Статистика за {{ stats.period_days }} дней</h3>
+        <p>Выполнено дней: {{ stats.completed_days }} из {{ stats.total_days }}</p>
+        <p>Процент выполнения: {{ stats.completion_rate }}%</p>
+    </div>
+    {% endif %}
+
+    <a href="/habits/{{ habit.id }}/edit" class="btn">Редактировать</a>
+    <a href="/habits/" class="btn">Назад к списку</a>
+{% endblock %}

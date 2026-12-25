@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+    <h2>Добро пожаловать в Habit Tracker!</h2>
+    {% if user %}
+        <p>Привет, {{ user.username }}! Перейди в раздел
+           <a href="/habits/">Мои привычки</a>, чтобы управлять задачами.</p>
+    {% else %}
+        <p>Пожалуйста, <a href="/login">войдите</a> или
+           <a href="/register">зарегистрируйтесь</a>.</p>
+    {% endif %}
+{% endblock %}

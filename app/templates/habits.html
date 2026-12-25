@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Мои привычки{% endblock %}
+{% block content %}
+    <h2>Мои привычки</h2>
+    <a href="/habits/new" class="btn" style="margin-bottom: 1rem;">Добавить привычку</a>
+
+    <form action="/import/csv" method="post" enctype="multipart/form-data"
+          style="flex-direction: row; align-items: center; margin-bottom: 2rem;">
+        <input type="file" name="file" accept=".csv" required>
+        <button type="submit">Импортировать CSV</button>
+    </form>
+
+    <div id="habits-list">
+        {% for habit in habits %}
+        <div class="habit-item" id="habit-{{ habit.id }}">
+            <div>
+                <strong>{{ habit.name }}</strong> ({{ habit.frequency }})
+                <p style="margin: 0.25rem 0 0 0; color: #666;">
+                    {{ habit.description or 'Нет описания' }}
+                </p>
+            </div>
+            <div>
+                <button onclick="toggleHabit({{ habit.id }})"
+                        class="btn toggle-btn">Отметить выполнение</button>
+                <a href="/habits/{{ habit.id }}/edit" class="btn">Изменить</a>
+                <form action="/habits/{{ habit.id }}" method="post" style="display:inline;"
+                      onsubmit="event.preventDefault(); fetch('/habits/{{ habit.id }}',
+                      {method: 'DELETE'}).then(() => location.reload());">
+                    <button type="submit" class="btn btn-danger">Удалить</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <p>У вас пока нет привычек.</p>
+        {% endfor %}
+    </div>
+{% endblock %}
