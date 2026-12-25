@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Response, HTTPException
+from fastapi import APIRouter, Depends, Response, HTTPException, Request, Cookie
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -39,16 +39,24 @@ def login(user_data: UserLogin, response: Response, db: Session = Depends(get_db
     return {"message": "Logged in successfully"}
 
 
-@router.post("/logout")
-def logout(
+@router.get("/logout")
+def logout_get(
+    request: Request,
     response: Response,
-    db: Session = Depends(get_db),
-    user: User = Depends(get_current_user)
+    session_token: str = Cookie(None),
+    db: Session = Depends(get_db)
 ):
-    token = response.cookies.get("session_token")
-    if token:
-        db.query(SessionModel).filter(SessionModel.session_token == token).delete()
+    """Обработчик GET-запроса для выхода через ссылку в браузере"""
+    from app.models.session import Session as SessionModel
+    from fastapi.responses import RedirectResponse
+
+    # Удаляем сессию из БД
+    if session_token:
+        db.query(SessionModel).filter(SessionModel.session_token == session_token).delete()
         db.commit()
 
+    # Очищаем cookie
     response.delete_cookie("session_token")
-    return {"message": "Logged out"}
+
+    # Перенаправляем на страницу входа
+    return RedirectResponse(url="/login", status_code=303)
